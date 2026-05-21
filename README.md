@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DesignComponent
 
-## Getting Started
+คลังคอมโพเนนต์ UI สำหรับ Next.js ที่สร้างด้วย **Tailwind CSS** ออกแบบให้สะอาด ใช้งานง่าย และพร้อมนำไปใช้งานจริง
 
-First, run the development server:
+## เทคโนโลยีที่ใช้
+
+- [Next.js](https://nextjs.org) — React framework หลักของโปรเจกต์
+- [Tailwind CSS](https://tailwindcss.com) — ใช้สำหรับจัดสไตล์ทั้งหมด ไม่มี CSS หรือ SCSS แยก
+- [TypeScript](https://www.typescriptlang.org) — เขียนแบบ strict mode ทั้งโปรเจกต์
+- [Lucide React](https://lucide.dev) — ไอคอนที่ใช้ในคอมโพเนนต์ต่างๆ
+
+## คอมโพเนนต์ที่มี
+
+- `Input` — ช่องกรอกข้อมูล รองรับ icon ซ้าย/ขวา, label, error, hint
+- `Select` — dropdown เลือกค่า รองรับ placeholder และ option list
+- `Button` — ปุ่มหลายสไตล์ รองรับ loading state
+- `Checkbox` — checkbox พร้อม label
+- `Alert` — แสดงข้อความแจ้งเตือนหลายระดับ
+- และอื่นๆ อีกกว่า 20 คอมโพเนนต์
+
+## วิธีติดตั้งและรัน
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+จากนั้นเปิด [http://localhost:3000](http://localhost:3000) ในเบราว์เซอร์
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ข้อมูล Demo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+สามารถทดลองเข้าสู่ระบบด้วย:
 
-## Learn More
+- **Email:** admin@example.com
+- **Password:** password
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+© {new Date().getFullYear()} DesignComponent by tytyxoxo. All rights reserved.
