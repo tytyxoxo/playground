@@ -1,0 +1,31 @@
+// Barrel export — import all UI components from one place:
+// import { Button, Badge, Avatar, Card, Input, Table } from "@/components/ui";
+
+export { Button } from "./Button";
+export { Input } from "./Input";
+export { Card, CardHeader, CardContent, CardFooter } from "./Card";
+export { Badge } from "./Badge";
+export { Avatar } from "./Avatar";
+export { Table } from "./Table";
+export { Modal } from "./Modal";
+export { Select } from "./Select";
+export type { SelectOption } from "./Select";
+export { Tabs } from "./Tabs";
+export type { TabItem } from "./Tabs";
+export { Skeleton, SkeletonCard, SkeletonTable } from "./Skeleton";
+export { Checkbox } from "./Checkbox";
+export { RadioGroup } from "./Radio";
+export { Toggle } from "./Toggle";
+export { Alert } from "./Alert";
+export { Spinner } from "./Spinner";
+export { Toaster, useToast } from "./Toast";
+export type { ToastItem, ToastVariant, ToastPosition } from "./Toast";
+export { Tooltip } from "./Tooltip";
+export { DropdownMenu } from "./DropdownMenu";
+export type { DropdownItem } from "./DropdownMenu";
+export { Pagination } from "./Pagination";
+export { Breadcrumb } from "./Breadcrumb";
+export type { BreadcrumbItem } from "./Breadcrumb";
+export { EmptyState } from "./EmptyState";
+export { Textarea } from "./Textarea";
+export { Progress } from "./Progress";

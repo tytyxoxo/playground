@@ -26,25 +26,40 @@ export function Select({
   label, hint, error, disabled, className,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [dropdownStyle, setDropdownStyle] = useState({ top: 0, left: 0, width: 0 });
+  const btnRef = useRef<HTMLButtonElement>(null);
   const selected = options.find((o) => o.value === value);
 
+  const openDropdown = () => {
+    if (btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setDropdownStyle({ top: r.bottom + 4, left: r.left, width: r.width });
+    }
+    setOpen(true);
+  };
+
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    if (!open) return;
+    const close = () => setOpen(false);
+    document.addEventListener("mousedown", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+  }, [open]);
 
   return (
     <div className={cn("flex flex-col space-y-1.5 w-full", className)}>
       {label && <label className="text-sm font-medium text-neutral-700">{label}</label>}
-      <div ref={ref} className="relative">
+      <div className="relative">
         <button
+          ref={btnRef}
           type="button"
           disabled={disabled}
-          onClick={() => setOpen((p) => !p)}
+          onClick={(e) => { e.stopPropagation(); open ? setOpen(false) : openDropdown(); }}
           className={cn(
             "w-full flex items-center justify-between gap-2 px-3 py-2 border rounded-md text-sm bg-white shadow-sm transition-colors",
             "focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-neutral-900",
@@ -63,7 +78,11 @@ export function Select({
         </button>
 
         {open && (
-          <div className="absolute z-50 mt-1 w-full bg-white border border-neutral-200 rounded-lg shadow-lg overflow-hidden">
+          <div
+            className="fixed z-9999 bg-white border border-neutral-200 rounded-lg shadow-lg overflow-hidden"
+            style={{ top: dropdownStyle.top, left: dropdownStyle.left, width: dropdownStyle.width }}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <div className="p-1 max-h-56 overflow-y-auto">
               {options.map((opt) => (
                 <button
