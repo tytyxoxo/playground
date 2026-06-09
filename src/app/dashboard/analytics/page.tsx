@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardHeader, CardContent } from "@/components/ui";
 import { Badge } from "@/components/ui";
 import { Button } from "@/components/ui";
@@ -109,12 +109,22 @@ function TrafficChart({
   data,
   prev,
   xLabels,
+  primaryColor = "#171717",
+  bgColor = "#ffffff",
+  isDark = false,
 }: {
   data: readonly number[];
   prev: readonly number[];
   xLabels: readonly string[];
+  primaryColor?: string;
+  bgColor?: string;
+  isDark?: boolean;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
+
+  const gridColor    = isDark ? "#262626" : "#f5f5f5";
+  const axisColor    = isDark ? "#525252" : "#b5b5b5";
+  const prevLine     = isDark ? "#525252" : "#d4d4d4";
 
   const W = 560,
     H = 180;
@@ -140,7 +150,7 @@ function TrafficChart({
     currentLine +
     ` L${px(data.length - 1).toFixed(1)},${(pad.t + iH).toFixed(1)}` +
     ` L${pad.l.toFixed(1)},${(pad.t + iH).toFixed(1)} Z`;
-  const prevLine = makeLinePath(prev);
+  const prevLinePath = makeLinePath(prev);
 
   const xLabelIndices = xLabels.map((_, i) =>
     Math.round((i / (xLabels.length - 1)) * (data.length - 1)),
@@ -161,7 +171,7 @@ function TrafficChart({
               y1="2"
               x2="12"
               y2="2"
-              stroke="#d4d4d4"
+              stroke={prevLine}
               strokeWidth="2"
               strokeDasharray="3 2"
             />
@@ -173,8 +183,8 @@ function TrafficChart({
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" onMouseLeave={() => setHovered(null)}>
         <defs>
           <linearGradient id="areaFillCurrent" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#171717" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#171717" stopOpacity="0" />
+            <stop offset="0%" stopColor={primaryColor} stopOpacity="0.08" />
+            <stop offset="100%" stopColor={primaryColor} stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -189,10 +199,10 @@ function TrafficChart({
                 y1={yPos}
                 x2={W - pad.r}
                 y2={yPos}
-                stroke="#f5f5f5"
+                stroke={gridColor}
                 strokeWidth="1"
               />
-              <text x={pad.l - 6} y={yPos + 4} textAnchor="end" fontSize="7" fill="#c4c4c4">
+              <text x={pad.l - 6} y={yPos + 4} textAnchor="end" fontSize="7" fill={axisColor}>
                 {v === 0 ? "0" : `${(v / 1000).toFixed(0)}k`}
               </text>
             </g>
@@ -201,9 +211,9 @@ function TrafficChart({
 
         {/* Previous period */}
         <path
-          d={prevLine}
+          d={prevLinePath}
           fill="none"
-          stroke="#d4d4d4"
+          stroke={prevLine}
           strokeWidth="1.5"
           strokeDasharray="4 3"
           strokeLinecap="round"
@@ -215,7 +225,7 @@ function TrafficChart({
         <path
           d={currentLine}
           fill="none"
-          stroke="#171717"
+          stroke={primaryColor}
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -244,8 +254,8 @@ function TrafficChart({
               cx={px(i)}
               cy={py(v)}
               r={isHov ? 4.5 : 2.5}
-              fill={isHov ? "#171717" : "white"}
-              stroke="#171717"
+              fill={isHov ? primaryColor : bgColor}
+              stroke={primaryColor}
               strokeWidth="1.75"
             />
           );
@@ -257,8 +267,8 @@ function TrafficChart({
             cx={px(hovered)}
             cy={py(prev[hovered])}
             r={3.5}
-            fill="white"
-            stroke="#d4d4d4"
+            fill={bgColor}
+            stroke={prevLine}
             strokeWidth="1.5"
           />
         )}
@@ -270,7 +280,7 @@ function TrafficChart({
             y1={pad.t}
             x2={px(hovered)}
             y2={pad.t + iH}
-            stroke="#171717"
+            stroke={primaryColor}
             strokeWidth="1"
             strokeDasharray="3 3"
             opacity="0.2"
@@ -285,7 +295,7 @@ function TrafficChart({
             y={H - 4}
             textAnchor={i === 0 ? "start" : i === xLabels.length - 1 ? "end" : "middle"}
             fontSize="7"
-            fill="#b5b5b5"
+            fill={axisColor}
           >
             {xLabels[i]}
           </text>
@@ -345,17 +355,21 @@ function DonutChart({
   const total = segments.reduce((s, seg) => s + seg.value, 0);
   const toRad = (deg: number) => (deg * Math.PI) / 180;
 
-  let cursor = -90;
-  const arcs = segments.map((seg) => {
-    const angle = (seg.value / total) * (360 - segments.length * gap);
-    const start = cursor;
-    const end = cursor + angle;
-    cursor = end + gap;
-    const midAngle = toRad(start + angle / 2);
+  const anglePerSeg = segments.map(
+    (seg) => (seg.value / total) * (360 - segments.length * gap),
+  );
+  const startAngles = anglePerSeg.map((_, i) =>
+    anglePerSeg.slice(0, i).reduce((s, a) => s + a + gap, -90),
+  );
+
+  const arcs = segments.map((seg, i) => {
+    const start = startAngles[i];
+    const end = start + anglePerSeg[i];
+    const midAngle = toRad(start + anglePerSeg[i] / 2);
 
     const startR = toRad(start);
     const endR = toRad(end);
-    const large = angle > 180 ? 1 : 0;
+    const large = anglePerSeg[i] > 180 ? 1 : 0;
 
     const ox1 = cx + outerR * Math.cos(startR);
     const oy1 = cy + outerR * Math.sin(startR);
@@ -460,26 +474,6 @@ const metrics = [
   },
 ];
 
-const trafficSources = [
-  { label: "Organic Search", value: 45, visits: "57,802", icon: Globe, color: "#171717" },
-  { label: "Direct", value: 28, visits: "35,966", icon: Compass, color: "#10b981" },
-  { label: "Referral", value: 15, visits: "19,267", icon: ArrowUpRight, color: "#f59e0b" },
-  { label: "Social", value: 12, visits: "15,415", icon: Share2, color: "#3b82f6" },
-];
-
-const devices = [
-  { label: "Desktop", value: 58, icon: Monitor, color: "#171717", visitors: "25,062" },
-  { label: "Mobile", value: 34, icon: Smartphone, color: "#10b981", visitors: "14,691" },
-  { label: "Tablet", value: 8, icon: Tablet, color: "#f59e0b", visitors: "3,457" },
-];
-
-const funnelSteps = [
-  { label: "Page Views", count: 128450, pct: 100, color: "#171717" },
-  { label: "Unique Visitors", count: 43210, pct: 33.6, color: "#3b82f6" },
-  { label: "Engaged (>30s)", count: 18640, pct: 14.5, color: "#8b5cf6" },
-  { label: "Clicked CTA", count: 6120, pct: 4.8, color: "#f59e0b" },
-  { label: "Converted", count: 890, pct: 0.7, color: "#10b981" },
-];
 
 const countries = [
   { name: "United States", flag: "🇺🇸", visits: "42,310", pct: 32.9 },
@@ -549,6 +543,40 @@ const ranges: Range[] = ["7d", "30d", "90d"];
 export default function AnalyticsPage() {
   const [range, setRange] = useState<Range>("30d");
   const current = chartData[range];
+
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  );
+  useEffect(() => {
+    const obs = new MutationObserver(() =>
+      setIsDark(document.documentElement.classList.contains("dark"))
+    );
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  const primaryColor = isDark ? "#fafafa" : "#171717";
+  const bgColor = isDark ? "#0a0a0a" : "#ffffff";
+
+  const trafficSources = [
+    { label: "Organic Search", value: 45, visits: "57,802", icon: Globe, color: primaryColor },
+    { label: "Direct", value: 28, visits: "35,966", icon: Compass, color: "#10b981" },
+    { label: "Referral", value: 15, visits: "19,267", icon: ArrowUpRight, color: "#f59e0b" },
+    { label: "Social", value: 12, visits: "15,415", icon: Share2, color: "#3b82f6" },
+  ];
+
+  const devices = [
+    { label: "Desktop", value: 58, icon: Monitor, color: primaryColor, visitors: "25,062" },
+    { label: "Mobile", value: 34, icon: Smartphone, color: "#10b981", visitors: "14,691" },
+    { label: "Tablet", value: 8, icon: Tablet, color: "#f59e0b", visitors: "3,457" },
+  ];
+
+  const funnelSteps = [
+    { label: "Page Views", count: 128450, pct: 100, color: primaryColor },
+    { label: "Unique Visitors", count: 43210, pct: 33.6, color: "#3b82f6" },
+    { label: "Engaged (>30s)", count: 18640, pct: 14.5, color: "#8b5cf6" },
+    { label: "Clicked CTA", count: 6120, pct: 4.8, color: "#f59e0b" },
+    { label: "Converted", count: 890, pct: 0.7, color: "#10b981" },
+  ];
 
   const [sourceHovered, setSourceHovered] = useState<string | null>(null);
   const [sourceSelected, setSourceSelected] = useState<string | null>(null);
@@ -647,7 +675,7 @@ export default function AnalyticsPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-3 pb-2">
-            <TrafficChart data={current.values} prev={current.prev} xLabels={current.labels} />
+            <TrafficChart data={current.values} prev={current.prev} xLabels={current.labels} primaryColor={primaryColor} bgColor={bgColor} isDark={isDark} />
           </CardContent>
         </Card>
 
