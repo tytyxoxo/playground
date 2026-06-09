@@ -72,7 +72,7 @@ const COLUMNS: {
     dot: "bg-slate-400",
     ring: "ring-slate-300",
     accent: "bg-slate-400",
-    headerBg: "bg-slate-200/50",
+    headerBg: "bg-slate-200/50 dark:bg-slate-800/50",
     badge: "neutral",
   },
   {
@@ -81,7 +81,7 @@ const COLUMNS: {
     dot: "bg-blue-500",
     ring: "ring-blue-300",
     accent: "bg-blue-500",
-    headerBg: "bg-blue-200/40",
+    headerBg: "bg-blue-200/40 dark:bg-blue-900/40",
     badge: "info",
   },
   {
@@ -90,7 +90,7 @@ const COLUMNS: {
     dot: "bg-violet-500",
     ring: "ring-violet-300",
     accent: "bg-violet-500",
-    headerBg: "bg-violet-200/40",
+    headerBg: "bg-violet-200/40 dark:bg-violet-900/40",
     badge: "info",
   },
   {
@@ -99,7 +99,7 @@ const COLUMNS: {
     dot: "bg-red-400",
     ring: "ring-red-200",
     accent: "bg-red-400",
-    headerBg: "bg-red-200/40",
+    headerBg: "bg-red-200/40 dark:bg-red-900/40",
     badge: "danger",
   },
   {
@@ -108,7 +108,7 @@ const COLUMNS: {
     dot: "bg-emerald-500",
     ring: "ring-emerald-300",
     accent: "bg-emerald-500",
-    headerBg: "bg-emerald-200/40",
+    headerBg: "bg-emerald-200/40 dark:bg-emerald-900/40",
     badge: "success",
   },
 ];
@@ -136,7 +136,7 @@ const PRIORITY_META: Record<
   },
   low: {
     badge: "neutral",
-    border: "border-l-slate-200",
+    border: "border-l-slate-200 dark:border-l-slate-600",
     dot: "bg-slate-300",
     label: "Low",
   },
@@ -1263,7 +1263,7 @@ export default function KanbanPage() {
   }, [tasks, filterPriority, search, sortDir]);
 
   return (
-    <div className="flex flex-col min-h-screen overflow-x-clip bg-[radial-gradient(ellipse_at_top,#eff6ff_0%,#f8fafc_40%,#f1f5f9_100%)]">
+    <div className="flex flex-col min-h-screen overflow-x-clip bg-[radial-gradient(ellipse_at_top,#eff6ff_0%,#f8fafc_40%,#f1f5f9_100%)] dark:bg-[radial-gradient(ellipse_at_top,#111827_0%,#0a0a0a_40%,#0d0d10_100%)]">
       <Toaster toasts={toasts} onDismiss={dismiss} position="bottom-right" />
       <AddTaskModal
         key={`${newTaskCol}-${String(addModal)}`}
@@ -1282,7 +1282,7 @@ export default function KanbanPage() {
       {/* ── Header ── */}
       <div
         ref={headerRef}
-        className="sticky top-0 z-20 px-6 pt-7 pb-5 md:px-8 border-b border-white/60 bg-white/60 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.04)]"
+        className="sticky top-0 z-20 px-6 pt-7 pb-5 md:px-8 border-b border-white/60 dark:border-neutral-900/30 bg-white/60 dark:bg-neutral-50/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.04)]"
       >
         <div className="flex items-start justify-between mb-5">
           <div>
@@ -1320,7 +1320,7 @@ export default function KanbanPage() {
       {/* ── Filter bar ── */}
       <div
         ref={filterRef}
-        className="sticky z-10 flex flex-wrap items-center gap-2 px-6 py-3 md:px-8 border-b border-white/60 bg-white/50 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.03)]"
+        className="sticky z-10 flex flex-wrap items-center gap-2 px-6 py-3 md:px-8 border-b border-white/60 dark:border-neutral-900/30 bg-white/50 dark:bg-neutral-50/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.03)]"
         style={{ top: filterTop }}
       >
         <div className="relative">
@@ -1394,7 +1394,7 @@ export default function KanbanPage() {
       <div className="pb-6">
         {/* ── Mobile: tab bar (hidden md+) ── */}
         <div
-          className="md:hidden sticky z-10 -mx-6 px-4 py-2.5 bg-white/60 backdrop-blur-xl border-b border-white/60"
+          className="md:hidden sticky z-10 -mx-6 px-4 py-2.5 bg-white/60 dark:bg-neutral-50/80 backdrop-blur-xl border-b border-white/60 dark:border-neutral-900/30"
           style={{ top: filterTop }}
         >
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
@@ -1533,7 +1533,7 @@ export default function KanbanPage() {
                 <div
                   className={`flex flex-col gap-2 rounded-xl transition-all duration-150 p-1 -m-1 ${
                     isOver && dragOverTaskId === null
-                      ? `ring-2 ${col.ring} bg-white/60`
+                      ? `ring-2 ${col.ring} bg-white/60 dark:bg-neutral-900/60`
                       : ""
                   }`}
                 >

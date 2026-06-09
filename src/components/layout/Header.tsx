@@ -1,24 +1,25 @@
 "use client";
 
 import React from "react";
-import { Bell, Search } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { usePathname } from "next/navigation";
 import { useCommandPalette } from "./CommandPalette";
+import { useMobileNav } from "./MobileNavContext";
 
 const routeLabels: Record<string, string> = {
   "/dashboard": "Overview",
   "/dashboard/users": "Users",
   "/dashboard/analytics": "Analytics",
   "/dashboard/reports": "Reports",
-  "/dashboard/settings": "Settings",
+  "/dashboard/settings": "App Setting",
   "/dashboard/playground": "Playground",
   "/dashboard/templates": "Templates",
   "/dashboard/templates/crud": "CRUD Admin",
   "/dashboard/templates/landing": "Landing Page",
   "/dashboard/templates/inbox": "Inbox",
   "/dashboard/templates/sprint_board": "Sprint Board",
-  "/dashboard/templates/settings": "Settings",
+  "/dashboard/templates/settings": "Template Setting",
   "/dashboard/templates/learning_course": "Learning Course",
 };
 
@@ -26,13 +27,21 @@ export function Header() {
   const pathname = usePathname();
   const pageLabel = routeLabels[pathname] ?? "Dashboard";
   const { setOpen, portal } = useCommandPalette();
+  const { setOpen: setMobileNavOpen } = useMobileNav();
 
   return (
     <header className="h-16 border-b border-neutral-200 bg-white flex items-center justify-between px-6 sticky top-0 z-10">
       {portal}
 
-      {/* Mobile logo */}
-      <div className="flex items-center md:hidden">
+      {/* Mobile: hamburger + logo */}
+      <div className="flex items-center gap-3 md:hidden">
+        <button
+          onClick={() => setMobileNavOpen(true)}
+          aria-label="Open navigation"
+          className="flex items-center justify-center h-9 w-9 rounded-md text-neutral-500 hover:bg-neutral-100 transition-colors"
+        >
+          <Menu size={18} />
+        </button>
         <span className="text-base font-semibold tracking-tight text-neutral-900">DesignComponent</span>
       </div>
 

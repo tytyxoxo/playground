@@ -275,7 +275,7 @@ function MessageRow({
   return (
     <div
       className={`flex items-center gap-3 px-4 py-3 border-b border-neutral-100 hover:bg-neutral-50 transition-colors group ${
-        !msg.read ? "bg-blue-50/30" : ""
+        !msg.read ? "bg-blue-50/30 dark:bg-blue-950/20" : ""
       }`}
     >
       <Checkbox

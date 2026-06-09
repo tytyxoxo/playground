@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTheme, type Theme } from "@/components/layout/ThemeContext";
 import {
   Avatar,
   Alert,
@@ -335,7 +336,7 @@ function NotificationsTab({ onSave }: { onSave: () => void }) {
         <Button variant="ghost" size="sm" onClick={() => setVals(NOTIF_INIT)}>
           Discard
         </Button>
-        <Button size="sm" onClick={onSave}>
+        <Button size="sm" onClick={() => onSave()}>
           Save preferences
         </Button>
       </div>
@@ -518,7 +519,7 @@ function SecurityTab({ onSave }: { onSave: (msg?: string) => void }) {
 }
 
 // ─── Appearance Tab ──────────────────────────────────────────────
-const APPEAR_INIT = {
+const APPEAR_INIT: { theme: Theme; density: string; lang: string; tz: string; compact: boolean; animations: boolean } = {
   theme: "light",
   density: "comfortable",
   lang: "en",
@@ -528,11 +529,17 @@ const APPEAR_INIT = {
 };
 
 function AppearanceTab({ onSave }: { onSave: () => void }) {
-  const [vals, setVals] = useState(APPEAR_INIT);
+  const { theme, setTheme } = useTheme();
+  const [vals, setVals] = useState({ ...APPEAR_INIT, theme });
   const set = <K extends keyof typeof APPEAR_INIT>(
     k: K,
     v: (typeof APPEAR_INIT)[K],
   ) => setVals((p) => ({ ...p, [k]: v }));
+
+  const handleSave = () => {
+    setTheme(vals.theme as Theme);
+    onSave();
+  };
 
   return (
     <div>
@@ -543,7 +550,7 @@ function AppearanceTab({ onSave }: { onSave: () => void }) {
         <RadioGroup
           name="theme"
           value={vals.theme}
-          onChange={(v) => set("theme", v)}
+          onChange={(v) => set("theme", v as Theme)}
           orientation="horizontal"
           options={[
             { value: "light", label: "Light" },
@@ -616,7 +623,7 @@ function AppearanceTab({ onSave }: { onSave: () => void }) {
         <Button variant="ghost" size="sm" onClick={() => setVals(APPEAR_INIT)}>
           Discard
         </Button>
-        <Button size="sm" onClick={onSave}>
+        <Button size="sm" onClick={handleSave}>
           Save preferences
         </Button>
       </div>

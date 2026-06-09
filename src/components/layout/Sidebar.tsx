@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -44,8 +44,10 @@ import {
   Columns3,
   Settings2,
   GraduationCap,
+  X,
 } from "lucide-react";
 import { Avatar } from "@/components/ui";
+import { useMobileNav } from "./MobileNavContext";
 
 // ─── Nav config ────────────────────────────────────────────────
 interface NavChild {
@@ -74,7 +76,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Settings",
     items: [
-      { name: "Settings", href: "/dashboard/settings", icon: Settings },
+      { name: "App Setting", href: "/dashboard/settings", icon: Settings },
     ],
   },
   {
@@ -89,7 +91,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
           { name: "Landing Page", href: "/dashboard/templates/landing",  icon: Globe      },
           { name: "Inbox",        href: "/dashboard/templates/inbox",    icon: Inbox      },
           { name: "Sprint Board", href: "/dashboard/templates/sprint_board",   icon: Columns3   },
-          { name: "Settings",     href: "/dashboard/templates/settings",       icon: Settings2     },
+          { name: "Template Setting", href: "/dashboard/templates/settings",     icon: Settings2     },
           { name: "Learning Course", href: "/dashboard/templates/learning_course", icon: GraduationCap },
         ],
       },
@@ -151,16 +153,19 @@ function NavLink({
   name,
   active,
   collapsed,
+  onClick,
 }: {
   href: string;
   icon?: React.ElementType;
   name: string;
   active: boolean;
   collapsed: boolean;
+  onClick?: () => void;
 }) {
   const link = (
     <Link
       href={href}
+      onClick={onClick}
       className={`flex items-center rounded-md text-sm font-medium transition-colors ${
         collapsed ? "justify-center p-2" : "gap-3 px-3 py-2"
       } ${
@@ -182,10 +187,12 @@ function CollapsibleItem({
   item,
   pathname,
   collapsed,
+  onNavigate,
 }: {
   item: NavItem;
   pathname: string;
   collapsed: boolean;
+  onNavigate?: () => void;
 }) {
   const isChildActive = item.children?.some((c) => {
     const [base] = c.href.split("#");
@@ -288,6 +295,7 @@ function CollapsibleItem({
                 <Link
                   key={child.name}
                   href={child.href}
+                  onClick={onNavigate}
                   className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50 font-medium"
                 >
                   {ChildIcon && <ChildIcon size={13} className="shrink-0" />}
@@ -374,11 +382,96 @@ function UserProfile({
   );
 }
 
+// ─── Mobile nav content (reused in drawer) ────────────────────
+function MobileNavContent({ onClose }: { onClose: () => void }) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleSignOut = () => {
+    document.cookie = "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    onClose();
+    router.push("/login");
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="h-16 flex items-center justify-between border-b border-neutral-200 px-4 shrink-0">
+        <span className="text-base font-semibold tracking-tight text-neutral-900">DesignComponent</span>
+        <button
+          onClick={onClose}
+          aria-label="Close navigation"
+          className="flex items-center justify-center h-9 w-9 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
+        >
+          <X size={15} />
+        </button>
+      </div>
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2 py-4 space-y-5">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+              {group.label}
+            </p>
+            <div className="space-y-0.5">
+              {group.items.map((item) =>
+                item.children ? (
+                  <CollapsibleItem
+                    key={item.name}
+                    item={item}
+                    pathname={pathname}
+                    collapsed={false}
+                    onNavigate={onClose}
+                  />
+                ) : (
+                  <NavLink
+                    key={item.name}
+                    href={item.href!}
+                    icon={item.icon}
+                    name={item.name}
+                    active={pathname === item.href}
+                    collapsed={false}
+                    onClick={onClose}
+                  />
+                )
+              )}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="px-2 pb-4 border-t border-neutral-200 pt-3 shrink-0">
+        <UserProfile collapsed={false} onSignOut={handleSignOut} />
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Sidebar ──────────────────────────────────────────────
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const { open: mobileOpen, setOpen: setMobileOpen } = useMobileNav();
+  const [drawerMounted, setDrawerMounted] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      setDrawerMounted(true);
+    } else {
+      setDrawerVisible(false);
+      const t = setTimeout(() => setDrawerMounted(false), 300);
+      return () => clearTimeout(t);
+    }
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!drawerMounted) return;
+    const t = setTimeout(() => setDrawerVisible(true), 16);
+    return () => clearTimeout(t);
+  }, [drawerMounted]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   const handleSignOut = () => {
     document.cookie = "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
@@ -386,6 +479,22 @@ export function Sidebar() {
   };
 
   return (
+    <>
+      {/* Mobile drawer */}
+      {drawerMounted && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div
+            className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${drawerVisible ? "opacity-100" : "opacity-0"}`}
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside
+            className={`relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-xl transition-transform duration-300 ease-in-out ${drawerVisible ? "translate-x-0" : "-translate-x-full"}`}
+          >
+            <MobileNavContent onClose={() => setMobileOpen(false)} />
+          </aside>
+        </div>
+      )}
+
     <aside
       className={`${
         collapsed ? "w-16" : "w-64"
@@ -448,5 +557,6 @@ export function Sidebar() {
         <UserProfile collapsed={collapsed} onSignOut={handleSignOut} />
       </div>
     </aside>
+    </>
   );
 }

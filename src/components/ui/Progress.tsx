@@ -14,7 +14,7 @@ interface ProgressProps {
 }
 
 const sizes    = { sm: "h-1", md: "h-2", lg: "h-3" };
-const variants = { default: "bg-neutral-900", success: "bg-emerald-500", warning: "bg-amber-500", danger: "bg-red-500" };
+const variants = { default: "bg-neutral-900", success: "bg-emerald-500 dark:bg-emerald-400", warning: "bg-amber-500 dark:bg-amber-400", danger: "bg-red-500 dark:bg-red-400" };
 
 export function Progress({ value, max = 100, size = "md", variant = "default", label, showValue = false, className }: ProgressProps) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
