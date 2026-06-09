@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Card, CardHeader, CardContent } from "@/components/ui";
 import { Badge } from "@/components/ui";
 import { Button } from "@/components/ui";
@@ -20,6 +20,15 @@ import {
   Smartphone,
   Tablet,
 } from "lucide-react";
+
+// ─── Dark-mode subscription (useSyncExternalStore) ───────────────
+function subscribeDark(cb: () => void) {
+  const obs = new MutationObserver(cb);
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => obs.disconnect();
+}
+const getDark = () => document.documentElement.classList.contains("dark");
+const getDarkServer = () => false;
 
 // ─── Types ───────────────────────────────────────────────────────
 type Range = "7d" | "30d" | "90d";
@@ -544,16 +553,7 @@ export default function AnalyticsPage() {
   const [range, setRange] = useState<Range>("30d");
   const current = chartData[range];
 
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setIsDark(document.documentElement.classList.contains("dark"))
-    );
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
-  }, []);
+  const isDark = useSyncExternalStore(subscribeDark, getDark, getDarkServer);
   const primaryColor = isDark ? "#fafafa" : "#171717";
   const bgColor = isDark ? "#0a0a0a" : "#ffffff";
 
